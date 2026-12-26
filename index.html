@@ -23,6 +23,21 @@
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- iOS 啟動畫面：深色底 + 圖示，避免從主畫面開啟時閃白（各機型尺寸） -->
+<link rel="apple-touch-startup-image" href="splash/splash-1320x2868.png" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1206x2622.png" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1290x2796.png" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1179x2556.png" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1284x2778.png" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1170x2532.png" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1125x2436.png" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1242x2688.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-828x1792.png" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-750x1334.png" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-2048x2732.png" media="(device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1668x2388.png" media="(device-width:834px) and (device-height:1194px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1640x2360.png" media="(device-width:820px) and (device-height:1180px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="splash/splash-1620x2160.png" media="(device-width:810px) and (device-height:1080px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 
 <style>
@@ -116,7 +131,24 @@ a{color:inherit;text-decoration:none}
   animation:sweep 2.4s ease-in-out infinite alternate}
 @keyframes sweep{to{top:92%}}
 .scanning-off .finder .line{animation:none;opacity:0}
-@media (prefers-reduced-motion:reduce){.finder .line{animation:none;top:50%}.view.active{animation:none}}
+@media (prefers-reduced-motion:reduce){
+  .finder .line{animation:none;top:50%}
+  /* 尊重系統「減少動態效果」：關閉所有轉場與動畫（面板改為直接出現） */
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+/* 按壓回饋：所有可點元素按下時都有明確的視覺變化 */
+.tab,.row,.chip,.icon-btn,.seg button,.field button{transition:background .15s,transform .12s,opacity .15s}
+.tab:active,.chip:active,.icon-btn:active,.seg button:active{transform:scale(.94);opacity:.8}
+button.row:active,.hist-item:active{background:var(--surface-2)}
+.field button:active{opacity:.55}
+/* iOS 獨立 APP 使用 black-translucent 狀態列：淺色頁面上補一條深色保護帶，避免白字看不清 */
+#statusBand{position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:#0A0C10;z-index:45;pointer-events:none;display:none}
+@media (display-mode:standalone){html[data-light="1"]:not([data-tab="scan"]) #statusBand{display:block}}
+/* 離線提示 */
+#offline{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 64px);z-index:44;display:flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:650;white-space:nowrap;background:var(--warn-soft);color:var(--warn);
+  border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html[data-tab="scan"] #offline{background:rgba(20,22,28,.7);color:#F5B544}
 
 .status{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 16px);
   padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;
@@ -142,6 +174,7 @@ a{color:inherit;text-decoration:none}
 .cam-card .badge{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
 .cam-card h2{margin:6px 0 0;font-size:22px}
 .cam-card p{margin:0;color:#aab1c0;font-size:14px;line-height:1.6}
+.cam-card .btn.ghost{color:#fff;border-color:rgba(255,255,255,.22)}   /* 卡片永遠是深色底，按鈕文字固定白色（淺色系統主題下也清楚） */
 
 /* ============================================================
    5. 通用元件：按鈕、卡片、開關
@@ -172,7 +205,7 @@ a{color:inherit;text-decoration:none}
 .switch input:checked+i::after{transform:translateX(20px)}
 .switch input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
 .seg{display:flex;background:var(--surface-2);border-radius:12px;padding:3px;gap:2px}
-.seg button{padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button{padding:0 14px;min-height:44px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.2)}
 
 /* ============================================================
@@ -181,10 +214,10 @@ a{color:inherit;text-decoration:none}
 .search{display:flex;align-items:center;gap:10px;padding:0 14px;height:46px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
 .search input{flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:15px;min-width:0}
 .chips{display:flex;gap:8px;margin:12px 0 14px;align-items:center}
-.chip{padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;font-size:13px;font-weight:600;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
 .chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .chips .grow{flex:1}
-.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted);background:var(--surface);border:1px solid var(--line)}
+.icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted);background:var(--surface);border:1px solid var(--line)}
 .hist-item .ri.t-url{background:rgba(76,141,255,.16);color:#4C8DFF}
 .hist-item .star{color:var(--warn)}
 .empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 24px;text-align:center;color:var(--muted)}
@@ -217,7 +250,7 @@ a{color:inherit;text-decoration:none}
 .field+.field{border-top:1px solid var(--line)}
 .field span{color:var(--muted);flex:none;min-width:64px}
 .field b{font-weight:600;word-break:break-all;flex:1;user-select:text;-webkit-user-select:text}
-.field button{color:var(--accent);font-size:13px;font-weight:600}
+.field button{color:var(--accent);font-size:13px;font-weight:600;min-width:44px;min-height:44px}
 .warn{display:flex;gap:10px;padding:12px 14px;border-radius:14px;background:var(--warn-soft);color:var(--warn);font-size:13.5px;line-height:1.5}
 .actions{display:flex;flex-direction:column;gap:10px}
 .mini-row{display:flex;gap:10px}
@@ -273,6 +306,8 @@ a{color:inherit;text-decoration:none}
   <symbol id="i-flip" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
   <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
@@ -435,6 +470,8 @@ a{color:inherit;text-decoration:none}
 </div>
 <!-- 通用對話框 -->
 <div class="dialog" id="dialog" role="alertdialog" aria-modal="true"></div>
+<div id="statusBand" aria-hidden="true"></div>
+<div id="offline" hidden role="status"><svg class="ic sm" aria-hidden="true"><use href="#i-wifi-off"/></svg>目前離線．掃描與紀錄仍可使用</div>
 <div id="toasts" aria-live="polite"></div>
 <div id="update" hidden>
   <span>有新版本可用．立即更新</span><button id="btnDoUpdate">更新</button>
@@ -451,7 +488,7 @@ a{color:inherit;text-decoration:none}
         → 5 結果面板 → 6 相機與解碼 → 7 分頁導覽 → 8 設定頁
         → 9 PWA（Service Worker、安裝、更新）→ 10 啟動
 ============================================================ */
-const APP_VERSION = '1.0.4';            // 顯示用版本；快取版本請看 sw.js 的 VERSION
+const APP_VERSION = '1.0.5';            // 顯示用版本；快取版本請看 sw.js 的 VERSION
 const NS = 'http://www.w3.org/2000/svg';
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -528,6 +565,7 @@ function effectiveDark() {
 function updateThemeColor() {
   // 掃描頁固定深色；其他頁依主題
   const dark = currentTab === 'scan' || effectiveDark();
+  document.documentElement.dataset.light = effectiveDark() ? '0' : '1'; document.documentElement.dataset.tab = currentTab;   // 供狀態列保護帶的 CSS 使用
   const m = $('meta[name="theme-color"]'); if (m) m.content = currentTab === 'scan' ? '#000000' : (dark ? '#0A0C10' : '#F3F5F9');
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', updateThemeColor);
@@ -747,7 +785,11 @@ function showResult(rec, { fromHistory = false, onClose } = {}) {
     const favBtn = h('button', { class: 'btn' }, icon('star', 'sm'), rec.fav ? '取消收藏' : '收藏');
     favBtn.onclick = () => { rec.fav = !rec.fav; saveHistory(); favBtn.lastChild.textContent = rec.fav ? '取消收藏' : '收藏'; renderHistory(); toast(rec.fav ? '已加入收藏' : '已取消收藏'); };
     mini2.append(favBtn);
-    mini2.append(h('button', { class: 'btn danger', onclick: () => { history = history.filter(x => x !== rec); saveHistory(); renderHistory(); closeSheet(); toast('已刪除'); } }, icon('trash', 'sm'), '刪除'));
+    mini2.append(h('button', { class: 'btn danger', onclick: () => {
+      const idx = history.indexOf(rec); history = history.filter(x => x !== rec); saveHistory(); renderHistory(); closeSheet();
+      // 刪除後 6 秒內可按「復原」放回原位置
+      toast('已刪除這筆紀錄', { action: '復原', duration: 6000, onAction: () => { history.splice(Math.min(idx, history.length), 0, rec); saveHistory(); renderHistory(); toast('已復原'); } });
+    } }, icon('trash', 'sm'), '刪除'));
   }
   mini2.append(h('button', { class: 'btn', onclick: closeSheet }, icon('x', 'sm'), '關閉'));
   acts.append(mini2); nodes.push(acts);
@@ -819,7 +861,7 @@ $('#btnTorch').onclick = async () => {
   catch (e) { cam.torch = false; toast('此裝置無法開啟手電筒'); }
 };
 $('#btnFlip').onclick = () => { cam.facing = cam.facing === 'environment' ? 'user' : 'environment'; startCamera(); };
-$('#btnStart').onclick = startCamera;
+$('#btnStart').onclick = () => { store.set('scanly.intro', true); startCamera(); };   // 首次引導按下後才請求相機權限
 
 async function initDetector() {
   if (cam.detector || cam.native === false && cam.detectorTried) return; cam.detectorTried = true;
@@ -934,7 +976,15 @@ function switchTab(name) {
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
   $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
   updateThemeColor();
-  if (name === 'scan') { startCamera(); }   // 進入掃描頁一律自動開啟相機；失敗時 startCamera 會顯示說明與「重試」
+  if (name === 'scan') {
+    // 首次使用（沒看過引導、也從未授權過相機）：先說明用途，再由使用者按「開始掃描」才跳出權限詢問
+    if (!store.get('scanly.intro', false) && !store.get('scanly.camOK', false)) {
+      showCamCard(true, { title: '歡迎使用 QR掃描器', icn: 'scan', btn: '開始掃描',
+        desc: '對準 QR Code 或條碼就會自動辨識。畫面只在你的裝置上處理，不會上傳。按下「開始掃描」後，瀏覽器會詢問相機權限，請選「允許」。' });
+      setStatus('準備開始'); return;
+    }
+    startCamera();
+  }   // 進入掃描頁一律自動開啟相機；失敗時 startCamera 會顯示說明與「重試」
   else { stopCamera(true); if (name === 'history') renderHistory(); }
 }
 $$('.tab').forEach(t => t.onclick = () => switchTab(t.dataset.tab));
@@ -955,7 +1005,7 @@ function bindSettings() {
   syncSeg();
   $('#btnWipe').onclick = async () => {
     if (await confirmDialog({ title: '清除所有資料？', msg: '將刪除掃描紀錄與所有設定，並還原為預設值。', ok: '全部清除', danger: true })) {
-      ['scanly.history', 'scanly.settings', 'scanly.camOK'].forEach(store.del); history = []; settings = Object.assign({}, DEFAULTS);
+      ['scanly.history', 'scanly.settings', 'scanly.camOK', 'scanly.intro'].forEach(store.del); history = []; settings = Object.assign({}, DEFAULTS);
       bindSettings(); applyTheme(); renderHistory(); toast('已還原預設');
     }
   };
@@ -1016,10 +1066,15 @@ $('#btnUpdate').onclick = async () => {
   catch (e) { toast('檢查失敗，請確認網路連線'); }
 };
 
+/* ---------- 9.5 離線提示 ---------- */
+function syncOnline() { $('#offline').hidden = navigator.onLine !== false; }
+window.addEventListener('offline', () => { syncOnline(); });
+window.addEventListener('online', () => { syncOnline(); toast('已恢復網路連線'); });
+
 /* ---------- 10. 啟動 ---------- */
 (function init() {
   try {
-    applyTheme(); bindSettings(); renderHistory(); refreshInstallHint(); registerSW();
+    applyTheme(); bindSettings(); renderHistory(); refreshInstallHint(); registerSW(); syncOnline();
     $('#verText').textContent = '版本 ' + APP_VERSION;
     const tab = new URLSearchParams(location.search).get('tab');         // 支援 manifest 捷徑 ?tab=history
     switchTab(tab || 'scan');
